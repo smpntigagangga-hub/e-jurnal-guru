@@ -83,8 +83,9 @@ export default function JurnalApp() {
     logo_url: '',
   });
 
-  // State Form Input Jurnal
-  const [tanggal, setTanggal] = useState(new Date().toISOString().split('T')[0]);
+  // State Form Input Jurnal & Tanggal Cetak (diisi di useEffect agar lolos build Next.js 16)
+  const [tanggal, setTanggal] = useState('');
+  const [tanggalCetak, setTanggalCetak] = useState('');
   const [jamKe, setJamKe] = useState('1 - 2');
   const [kelas, setKelas] = useState('');
   const [mapel, setMapel] = useState('');
@@ -93,6 +94,16 @@ export default function JurnalApp() {
   const [catatan, setCatatan] = useState('');
 
   useEffect(() => {
+    const now = new Date();
+    setTanggal(now.toISOString().split('T')[0]);
+    setTanggalCetak(
+      now.toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })
+    );
+
     supabase.rpc('get_school_branding').then(({ data }) => {
       if (data && data.length > 0) {
         setPublicLogo(data[0].logo_url || '');
@@ -789,12 +800,7 @@ export default function JurnalApp() {
                   </td>
                   <td className="w-1/2 text-center align-top border-none p-2">
                     <p>
-                      {profil.kota_sekolah},{' '}
-                      {new Date().toLocaleDateString('id-ID', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric',
-                      })}
+                      {profil.kota_sekolah}, {tanggalCetak}
                     </p>
                     <p>Guru Mata Pelajaran</p>
                     <div className="h-20"></div>
